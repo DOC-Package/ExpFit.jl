@@ -45,6 +45,9 @@ Perform the matrix pencil algorithm using discrete data `hk` and the sampling in
 function matrix_pencil(hk::AbstractVector{<:Number}, dt::Real, eps::Real; ncols::Union{Int,Nothing}=nothing)
     gamm = matrix_pencil_sub(hk, eps; ncols=ncols)
     exponent, coeff = solve_vandermonde(hk, gamm, dt)
+    if any(x -> real(x) < 0, expon)
+        warn("Some exponents have positive real parts.")
+    end
     return Exponentials(exponent, coeff)
 end
 
@@ -79,6 +82,9 @@ Perform the matrix pencil algorithm using discrete data `hk` and the sampling in
 function matrix_pencil(hk::AbstractVector{<:Number}, dt::Real, M::Int; ncols::Union{Int,Nothing}=nothing)
     gamm = matrix_pencil_sub(hk, M; ncols=ncols)
     exponent, coeff = solve_vandermonde(hk, gamm, dt)
+    if any(x -> real(x) < 0, expon)
+        warn("Some exponents have positive real parts.")
+    end
     return Exponentials(exponent, coeff)
 end
 

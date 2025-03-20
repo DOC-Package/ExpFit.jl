@@ -42,6 +42,9 @@ function fast_esprit(hk::AbstractVector{<:Number}, dt::Real, eps::Real; ncols::U
     end
     gamm = fast_esprit_sub(hk, eps; ncols=ncols)
     expon, coeff = solve_vandermonde(hk, gamm, dt)
+    if any(x -> real(x) < 0, expon)
+        warn("Some exponents have positive real parts.")
+    end
     return Exponentials(expon, coeff)
 end
 

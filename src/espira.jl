@@ -211,6 +211,9 @@ function espira2(f::AbstractVector{<:Number}, dt::Real, M::Int)
     γ = eigvals(pinv(transpose(W1)) * transpose(W2))
 
     expon, coeff = solve_vandermonde(f0, γ, dt)
+    if any(x -> real(x) < 0, expon)
+        warn("Some exponents have positive real parts.")
+    end
 
     return Exponentials(expon, coeff)
 end

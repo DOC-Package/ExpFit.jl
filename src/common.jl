@@ -56,3 +56,10 @@ function hankel_matrix(hk::AbstractVector{<:Number}; q::Union{Int,Nothing}=nothi
 
     return [hk[i + j - 1] for i in 1:p, j in 1:q]
 end
+
+function project_to_unit_disk(z::Vector{ComplexF64})
+    if any(x -> abs(x) > 1, z)
+        println("Some roots are outside the unit disk.")
+    end
+    return [abs(zi) > 1 ? zi / (abs(zi) + 1e-12) : zi for zi in z]
+end

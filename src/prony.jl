@@ -74,6 +74,9 @@ function prony(hk::AbstractVector{<:Number}, dt::Real, eps::Real)
     end
     gamm = prony_sub(hk, eps)
     expon, coeff = solve_vandermonde(hk, gamm, dt)
+    if any(x -> real(x) < 0, expon)
+        warn("Some exponents have positive real parts.")
+    end
     return Exponentials(expon, coeff)
 end
 
@@ -120,6 +123,9 @@ function prony(hk::AbstractVector{<:Number}, dt::Real, M::Int)
     end
     gamm = prony_sub(hk, M)
     expon, coeff = solve_vandermonde(hk, gamm, dt)
+    if any(x -> real(x) < 0, expon)
+        warn("Some exponents have positive real parts.")
+    end
     return Exponentials(expon, coeff)
 end
 
