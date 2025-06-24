@@ -1,3 +1,4 @@
+# Scalar Vandermonde solver
 function solve_vandermonde(
     hk::AbstractVector{<:Number},
     γ::AbstractVector{<:Number},
@@ -24,6 +25,60 @@ function solve_vandermonde(
     coeff = coeff[idx]
 
     return exponent, coeff
+end
+
+# Matrix-valued Vandermonde solver
+function solve_vandermonde(
+    hk::AbstractVector{<:AbstractMatrix{<:Number}},
+    γ::AbstractVector{<:Number},
+    dt::Float64
+)
+    
+    K = length(hk)
+    M = length(γ)
+    
+    # Get matrix dimensions
+    m, n = size(hk[1])
+    vec_size = m * n
+    
+    # Flatten matrices to vectors
+    vec_hk = [vec(matrix) for matrix in hk]
+    
+    # Solve the Vandermonde system for each vector component
+    G = Matrix{ComplexF64}(undef, K, M)
+    G = [γ[m]^k for k in 0:K-1, m in 1:M]
+
+    # Coefficients - solve for each component
+    coeff_matrices = Vector{Matrix{ComplexF64}}(undef, M)
+    
+    for i in 1:M
+        coeff_matrices[i] = zeros(ComplexF64, m, n)
+    end
+    
+    # Solve for each component of the flattened vectors
+    for component in 1:vec_size
+        hk_component = [vec_hk[k][component] for k in 1:K]
+        coeff_component = G \ hk_component
+        
+        # Distribute coefficients back to matrices
+        for i in 1:M
+            row_idx = ((component - 1) % m) + 1
+            col_idx = ((component - 1) ÷ m) + 1
+            coeff_matrices[i][row_idx, col_idx] = coeff_component[i]
+        end
+    end
+
+    # Exponents
+    exponent = Vector{ComplexF64}(undef, M)
+    exponent .= -log.(γ) ./ dt
+    
+    # Sort by Frobenius norm of coefficient matrices
+    norms = [norm(coeff_matrices[i]) for i in 1:M]
+    idx = sortperm(norms, rev=true)
+    exponent = exponent[idx]
+    coeff_matrices = coeff_matrices[idx]
+
+    return exponent, coeff_matrices
 end
 
 function hankel_matrix(hk::AbstractVector{<:Number}; q::Union{Int,Nothing}=nothing) :: Matrix{ComplexF64}

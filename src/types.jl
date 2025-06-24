@@ -239,3 +239,29 @@ Finding a new set of exponents and coefficients for the sum of exponentials usin
 function expred(a::AbstractVector{<:Number}, c::AbstractVector{<:Number}, M::Int)
     return balanced_truncation(a, c, M)
 end
+
+"""
+    MatrixExponentials <: AbstractExpFit
+
+A type representing a sum of matrix exponentials of the form
+
+    F(t) = ∑ Cᵢ exp(-aᵢ(t-t₀))
+
+where `aᵢ` are the exponents and `Cᵢ` are the matrix coefficients of the sum.
+
+# Fields
+- `expon::AbstractVector{<:Number}`: The exponents `aᵢ` of the sum of exponentials.
+- `coeff::AbstractVector{<:AbstractMatrix{<:Number}}`: The matrix coefficients `Cᵢ` of the sum of exponentials.
+"""
+struct MatrixExponentials <: AbstractExpFit 
+    expon::AbstractVector{<:Number}
+    coeff::AbstractVector{<:AbstractMatrix{<:Number}}
+end
+
+function (ef::MatrixExponentials)(t::Real, t0::Real=0.0)
+    result = zeros(eltype(ef.coeff[1]), size(ef.coeff[1]))
+    for i in eachindex(ef.expon)
+        result += ef.coeff[i] * exp(-ef.expon[i] * (t - t0))
+    end
+    return result
+end
